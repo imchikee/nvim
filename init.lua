@@ -27,6 +27,8 @@ end
 vim.opt.undofile = true
 vim.opt.confirm = true
 
+vim.cmd.colorscheme("utopia")
+
 local map = vim.keymap.set
 
 map("n", "<leader>n", "<cmd>enew<cr>", { desc = "New buffer" })

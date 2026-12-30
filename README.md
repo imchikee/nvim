@@ -30,3 +30,25 @@ The configuration currently uses no external plugins. Add plugins with
 `vim.pack.add()` in `init.lua` and commit the generated `nvim-pack-lock.json`
 alongside it. Use `:packupdate` to review updates, then `:write` to apply
 or `:quit` to discard them. See `:help vim.pack`.
+
+## Wallpaper colors
+
+The `utopia` colorscheme reads [Utopia's shared palette](https://github.com/imchikee/utopia/blob/main/schemas/palette.schema.json)
+at `$XDG_CACHE_HOME/utopia/palette.json` (default `~/.cache/utopia/palette.json`).
+It uses six `#RRGGBB` roles from version 1 of the JSON format in `colors`:
+`bg`, `fg`, `muted`, `primary`, `on_primary`, and `tertiary`. Extra fields
+are ignored. No terminal-specific configuration is required.
+
+Neovim checks the file once per second. The editor surfaces and accents
+follow the wallpaper. Functions, keywords, and strings take a subtler tint
+so they stay distinct on monochrome wallpapers. Diagnostics and diffs use
+fixed colors. The same theme works with Vim syntax, Tree-sitter captures,
+and Neovim's linked LSP semantic tokens.
+
+Missing, malformed, unsupported, light, or low-contrast palettes select Utopia's built-in
+dark palette. The theme resumes automatically when a usable palette returns.
+Palette loading lives in `lua/utopia.lua`; highlight groups live in
+`colors/utopia.lua`.
+
+Use `:colorscheme default` to stop following the wallpaper for this session
+and `:colorscheme utopia` to resume.
