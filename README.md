@@ -24,6 +24,20 @@ Press Space followed by a key below. Use Ctrl+h/j/k/l to move between windows.
 | Q | Quit all windows |
 | ? | List Space mappings |
 
+## Editing code
+
+Tested on Neovim 0.13. Tree-sitter highlighting uses parsers and highlight
+queries on the runtime path. Filetypes without a parser keep their usual
+syntax highlighting.
+
+Neovim starts `clangd` for C/C++ and `lua-language-server` for Lua when the
+corresponding executable is on `PATH`. Use `:checkhealth vim.lsp` to inspect
+clients. The standalone configuration does not load AstroNvim's Mason tools.
+
+Word suggestions appear as you type. Attached servers also provide completion
+on trigger characters such as `.`. Use Ctrl+x Ctrl+o for manual omni completion,
+Ctrl+n/Ctrl+p to navigate, Ctrl+y to accept and Ctrl+e to cancel.
+
 ## Plugins
 
 The configuration currently uses no external plugins. Add plugins with
