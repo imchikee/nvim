@@ -18,19 +18,59 @@ local function hi(group, attrs)
   vim.api.nvim_set_hl(0, group, attrs)
 end
 
+-- Convert the sRGB accent to Oklab. Near-neutral colors have no stable hue.
+local function hue(rgb)
+  local function linear(shift)
+    local c = bit.band(bit.rshift(rgb, shift), 255) / 255
+    if c <= 0.04045 then return c / 12.92 end
+    return ((c + 0.055) / 1.055) ^ 2.4
+  end
+  local r, g, b = linear(16), linear(8), linear(0)
+  local l = (0.41222147 * r + 0.53633254 * g + 0.05144599 * b) ^ (1 / 3)
+  local m = (0.21190350 * r + 0.68069955 * g + 0.10739696 * b) ^ (1 / 3)
+  local s = (0.08830246 * r + 0.28171884 * g + 0.62997870 * b) ^ (1 / 3)
+  local a = 1.97799850 * l - 2.42859221 * m + 0.45059371 * s
+  local blue_yellow = 0.02590404 * l + 0.78277177 * m - 0.80867577 * s
+  if math.sqrt(a * a + blue_yellow ^ 2) < 0.025 then return nil end
+  return math.deg(math.atan2(blue_yellow, a))
+end
+
+local base = hue(p.primary) or hue(p.tertiary) or 85
+
+-- OKLCH keeps lightness and chroma independent of the wallpaper's hue.
+local function syntax(offset, lightness, chroma)
+  local angle = math.rad(base + offset)
+  local a, b = chroma * math.cos(angle), chroma * math.sin(angle)
+  local l = (lightness + 0.39633778 * a + 0.21580376 * b) ^ 3
+  local m = (lightness - 0.10556135 * a - 0.06385417 * b) ^ 3
+  local s = (lightness - 0.08948418 * a - 1.29148555 * b) ^ 3
+  local function channel(c)
+    c = math.max(0, math.min(1, c))
+    local srgb = c <= 0.0031308 and 12.92 * c or 1.055 * c ^ (1 / 2.4) - 0.055
+    return math.floor(srgb * 255 + 0.5)
+  end
+  local r = channel(4.07674166 * l - 3.30771159 * m + 0.23096993 * s)
+  local g = channel(-1.26843800 * l + 2.60975740 * m - 0.34131940 * s)
+  local blue = channel(-0.00419609 * l - 0.70341861 * m + 1.70761470 * s)
+  return r * 65536 + g * 256 + blue
+end
+
+local primary = syntax(0, 0.83, 0.068)
+
 -- Raise surfaces above the editor without overpowering the text.
 local line = mix(p.bg, p.fg, 0.06)
 local panel = mix(p.bg, p.fg, 0.10)
 local edge = mix(p.bg, p.muted, 0.48)
+local text = syntax(105, 0.79, 0.065)
 local selected = { fg = p.on_primary, bg = p.primary, bold = true }
 
-hi("Normal", { fg = p.fg, bg = p.bg })
-hi("NormalFloat", { fg = p.fg, bg = panel })
-hi("FloatBorder", { fg = p.primary, bg = panel })
-hi("FloatTitle", { fg = p.primary, bg = panel, bold = true })
+hi("Normal", { fg = text, bg = p.bg })
+hi("NormalFloat", { fg = text, bg = panel })
+hi("FloatBorder", { fg = primary, bg = panel })
+hi("FloatTitle", { fg = primary, bg = panel, bold = true })
 hi("WinSeparator", { fg = edge })
 hi("LineNr", { fg = p.muted })
-hi("CursorLineNr", { fg = p.primary, bold = true })
+hi("CursorLineNr", { fg = primary, bold = true })
 hi("CursorLine", { bg = line })
 hi("CursorColumn", { bg = line })
 hi("ColorColumn", { bg = panel })
@@ -44,41 +84,41 @@ hi("Visual", { fg = p.bg, bg = p.tertiary })
 hi("Search", { fg = p.bg, bg = 0xedc45f })
 hi("CurSearch", selected)
 hi("IncSearch", selected)
-hi("MatchParen", { fg = p.primary, bold = true, underline = true })
-hi("StatusLine", selected)
-hi("StatusLineNC", { fg = p.fg, bg = panel })
+hi("MatchParen", { fg = primary, bold = true, underline = true })
+hi("StatusLine", { fg = primary, bg = panel, bold = true })
+hi("StatusLineNC", { fg = p.muted, bg = line })
 hi("TabLine", { link = "StatusLineNC" })
 hi("TabLineSel", { link = "StatusLine" })
 hi("TabLineFill", { bg = line })
-hi("Pmenu", { fg = p.fg, bg = panel })
+hi("Pmenu", { fg = text, bg = panel })
 hi("PmenuSel", selected)
 hi("PmenuSbar", { bg = line })
 hi("PmenuThumb", { bg = p.muted })
 hi("WildMenu", selected)
-hi("Title", { fg = p.primary, bold = true })
+hi("Title", { fg = primary, bold = true })
 hi("Directory", { fg = p.tertiary })
-hi("ModeMsg", { fg = p.primary, bold = true })
+hi("ModeMsg", { fg = primary, bold = true })
 
--- Tint stable syntax families so similar wallpaper accents stay distinct.
+-- Offsets are relative to the wallpaper, not absolute colors.
 hi("Comment", { fg = p.muted, italic = true })
-hi("Identifier", { fg = p.fg })
-hi("Function", { fg = mix(0x87bcff, p.primary, 0.24) })
-hi("Statement", { fg = mix(0xd6a4ff, p.tertiary, 0.22), bold = true })
+hi("Identifier", { fg = text })
+hi("Function", { fg = syntax(145, 0.80, 0.080) })
+hi("Statement", { fg = primary, bold = true })
 hi("Keyword", { link = "Statement" })
-hi("Operator", { fg = 0x99d7e8 })
-hi("String", { fg = mix(0xa3dea5, p.primary, 0.18) })
+hi("Operator", { fg = syntax(-75, 0.75, 0.060) })
+hi("String", { fg = syntax(55, 0.76, 0.070) })
 hi("Character", { link = "String" })
-hi("Constant", { fg = 0xffb583 })
+hi("Constant", { fg = syntax(-35, 0.78, 0.075) })
 hi("Number", { link = "Constant" })
 hi("Boolean", { link = "Constant" })
-hi("Type", { fg = 0x80dacf })
-hi("PreProc", { fg = 0xf2a7bf })
-hi("Special", { fg = 0xf2ce85 })
-hi("Delimiter", { fg = mix(p.fg, p.muted, 0.4) })
+hi("Type", { fg = syntax(175, 0.79, 0.075) })
+hi("PreProc", { fg = syntax(-105, 0.78, 0.070) })
+hi("Special", { fg = syntax(-50, 0.78, 0.070) })
+hi("Delimiter", { fg = syntax(-17, 0.74, 0.055) })
 hi("Todo", { fg = p.bg, bg = 0xedc45f, bold = true })
 hi("@variable", { link = "Identifier" })
-hi("@variable.parameter", { fg = 0xf2c49e })
-hi("@variable.member", { fg = 0xa6cbec })
+hi("@variable.parameter", { fg = syntax(80, 0.77, 0.065) })
+hi("@variable.member", { fg = syntax(210, 0.76, 0.065) })
 hi("@property", { link = "@variable.member" })
 hi("@punctuation.bracket", { link = "Delimiter" })
 hi("@punctuation.delimiter", { link = "Delimiter" })

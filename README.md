@@ -54,10 +54,15 @@ It uses six `#RRGGBB` roles from version 1 of the JSON format in `colors`:
 are ignored. No terminal-specific configuration is required.
 
 Neovim checks the file once per second. The editor surfaces and accents
-follow the wallpaper. Functions, keywords, and strings take a subtler tint
-so they stay distinct on monochrome wallpapers. Diagnostics and diffs use
-fixed colors. The same theme works with Vim syntax, Tree-sitter captures,
-and Neovim's linked LSP semantic tokens.
+follow the wallpaper. The primary accent sets the hue for the whole syntax
+palette. Functions, variables, strings, and other groups rotate together
+around the color wheel as that hue changes. Each group keeps its own OKLCH
+lightness and chroma so a new hue does not make it unusually vivid.
+A nearly neutral primary uses
+the tertiary hue, then gold if both accents are neutral. The active status
+line uses the keyword color on a dark background. Diagnostic and diff
+foregrounds stay fixed. The same theme works with Vim
+syntax, Tree-sitter captures, and Neovim's linked LSP semantic tokens.
 
 Missing, malformed, unsupported, light, or low-contrast palettes select Utopia's built-in
 dark palette. The theme resumes automatically when a usable palette returns.
