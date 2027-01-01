@@ -68,14 +68,14 @@ if vim.fn.executable("lua-language-server") == 1 then
   vim.lsp.enable("lua_ls")
 end
 
-local map = vim.keymap.set
+vim.pack.add({
+  "https://github.com/nvim-mini/mini.nvim",
+  "https://github.com/folke/snacks.nvim",
+})
+require("interface")
+require("navigation")
 
-map("n", "<leader>n", "<cmd>enew<cr>", { desc = "New buffer" })
-map("n", "<leader>w", "<cmd>write<cr>", { desc = "Save file" })
-map("n", "<leader>c", "<cmd>bdelete<cr>", { desc = "Delete buffer" })
-map("n", "<leader>q", "<cmd>quit<cr>", { desc = "Quit window" })
-map("n", "<leader>Q", "<cmd>qall<cr>", { desc = "Quit all windows" })
-map("n", "<leader>?", "<cmd>nmap <lt>Space><cr>", { desc = "List leader mappings" })
+local map = vim.keymap.set
 
 map("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
 map("n", "<C-j>", "<C-w>j", { desc = "Move to window below" })

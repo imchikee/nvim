@@ -11,9 +11,22 @@ ln -s "$PWD" ~/.config/nvim-dev
 Start with `NVIM_APPNAME=nvim-dev nvim`. Plain `nvim` keeps using the default
 configuration.
 
+## Start screen
+
+With no arguments, the Utopia start screen offers file search (f), live
+grep (w), recent files (o), the explorer (e), a new file (n), and quit (q).
+Pass a directory to open its tree or a file to edit it directly.
+
+The top bar lists open buffers. A + marks unsaved changes. The status line
+shows the mode, file, and position, with Git, diagnostics, and LSP information
+when available and space permits.
+
 ## Normal mode
 
-Press Space followed by a key below. Use Ctrl+h/j/k/l to move between windows.
+Press Space and pause for the shortcut menu. Press f for search, b for buffers,
+or g for Git. Backspace goes back one level and Esc cancels. Known sequences
+can be typed directly.
+Use Ctrl+h/j/k/l to move between windows.
 
 | Key | Action |
 | --- | --- |
@@ -22,7 +35,30 @@ Press Space followed by a key below. Use Ctrl+h/j/k/l to move between windows.
 | c | Delete the current buffer, closing any splits that show it |
 | q | Quit the current window |
 | Q | Quit all windows |
-| ? | List Space mappings |
+| ? | Search and run normal-mode mappings |
+| e | Toggle the file tree |
+| f f or Space | Find a file recursively by name |
+| f w or / | Search for literal text with ripgrep (`rg`) |
+| f b | Switch between open buffers |
+| f r | Choose a recent file |
+| b n / b p | Next / previous buffer |
+| b b | Return to the last edited buffer |
+| g s | Show Git status and preview changes by file |
+| g d | View Git changes by hunk |
+
+Start Neovim in the project directory to search the whole project. Use
+`:pwd` to check the search directory. In the tree, press Enter to expand
+a directory or open a file, h to collapse, H to toggle hidden files, and
+? to see all actions. Use a to create, r to rename, and d to delete.
+Git markers show modified and untracked paths.
+
+Type to fuzzy-filter files, buffers, recent files, or keymaps. The preview
+follows the selection below the results, or beside them at 120 columns
+and wider. Use ↑/↓ to move, Tab to hide or show the preview, Ctrl+b/Ctrl+f
+to scroll it, Enter to choose, and Esc to cancel.
+
+Live text search requires ripgrep (`rg`). The query is literal by default.
+An uppercase letter makes it case-sensitive.
 
 ## Editing code
 
@@ -40,10 +76,13 @@ Ctrl+n/Ctrl+p to navigate, Ctrl+y to accept and Ctrl+e to cancel.
 
 ## Plugins
 
-The configuration currently uses no external plugins. Add plugins with
-`vim.pack.add()` in `init.lua` and commit the generated `nvim-pack-lock.json`
-alongside it. Use `:packupdate` to review updates, then `:write` to apply
-or `:quit` to discard them. See `:help vim.pack`.
+Neovim's `vim.pack` manages two packages. Mini provides shortcut hints,
+icons, Git information, the buffer bar, and the status line. Snacks provides
+the dashboard, explorer, and pickers. See `lua/interface.lua` for setup and
+`lua/navigation.lua` for mappings. Use a Nerd Font for the icons.
+
+Keep `nvim-pack-lock.json` in Git. Use `:packupdate` to review updates,
+then `:write` to apply or `:quit` to discard them. See `:help vim.pack`.
 
 ## Wallpaper colors
 

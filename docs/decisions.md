@@ -16,14 +16,26 @@
 此前 Lua 语言服务器已验证可用，但当时日常启动环境的 `PATH` 仍需配置。
 可在 Lua 文件中运行 `:checkhealth vim.lsp` 确认当前机器的状态。
 
+按空格时由 mini.clue 提示下一步，减少
+需要记住的快捷键。试用 mini.pick 后发现，查找文件时需要反复切换列表和
+预览。因此改用 AstroNvim 中已习惯的 Snacks Picker，窄窗口上下排列，
+宽窗口左右排列。保留双空格查文件、空格加 / 搜文本的习惯。全文搜索使用
+ripgrep，默认按字面匹配。保留 Neovim 原有的通用选择菜单。
+
+为保留 AstroNvim 中边看目录边编辑的习惯，使用 Snacks Explorer 左侧文件树，
+在树中显示 Git 状态。Snacks Dashboard 提供常用入口。mini.tabline 显示缓冲区，
+mini.statusline 配合 mini.git 显示当前模式、文件与分支等信息。复用现有两个
+插件包，界面配置放在 `lua/interface.lua`，按键放在 `lua/navigation.lua`。
+Git 状态和差异窗口中的 Tab 只切换预览，避免习惯性按键意外暂存文件。
+
 后续按实际使用中的缺口确定迁移顺序。尚未决定何时切换默认配置。
 
 ## 为什么从零开始
 
 仓库最初基于 Kickstart。新版 Neovim 已提供插件管理、LSP 和补全等基础能力，
 可以从小规模的 `init.lua` 开始，逐项理解和验证。因此移除了模板，保留 Git
-历史。当前没有外部插件。以后遇到原生能力难以满足的需求，可以通过
-`vim.pack` 添加插件，无需再维护一套插件管理器。
+历史。遇到原生能力难以满足的需求时，通过 `vim.pack` 添加插件，
+无需再维护一套插件管理器。
 
 使用独立的 `nvim-dev` 应用名隔离配置和运行数据，让日常工作可以继续使用
 AstroNvim。保留常用的 Space 快捷键和分屏操作习惯，降低迁移成本。

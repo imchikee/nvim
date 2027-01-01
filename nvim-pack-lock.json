@@ -1,0 +1,12 @@
+{
+  "plugins": {
+    "mini.nvim": {
+      "rev": "c2aa48557b5ee2feed264bfdaef22e6aa3f38055",
+      "src": "https://github.com/nvim-mini/mini.nvim"
+    },
+    "snacks.nvim": {
+      "rev": "b7ad0b6936caf42f8b62602db05b13dcad749783",
+      "src": "https://github.com/folke/snacks.nvim"
+    }
+  }
+}
