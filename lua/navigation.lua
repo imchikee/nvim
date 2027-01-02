@@ -39,6 +39,23 @@ picker({ "fb" }, "切换缓冲区", "buffers")
 picker({ "fr" }, "最近文件", "recent")
 picker({ "fw", "/" }, "搜索项目文本", "grep", { regex = false })
 
+picker({ "ld" }, "跳转到定义", "lsp_definitions")
+picker({ "lr" }, "查找引用", "lsp_references", { auto_confirm = false })
+picker({ "ls" }, "当前文件符号", "lsp_symbols")
+picker({ "lx" }, "当前文件诊断", "diagnostics_buffer")
+leader("lh", vim.lsp.buf.hover, "查看文档")
+leader("ln", vim.lsp.buf.rename, "重命名符号")
+leader("la", vim.lsp.buf.code_action, "代码操作")
+leader("lf", function() vim.lsp.buf.format() end, "格式化文件")
+leader("lt", function()
+  if not vim.b.format_on_save and #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/formatting" }) == 0 then
+    vim.notify("当前文件没有可用的格式化服务", vim.log.levels.WARN)
+    return
+  end
+  vim.b.format_on_save = not vim.b.format_on_save
+  vim.notify(vim.b.format_on_save and "当前文件已开启保存时格式化" or "当前文件已关闭保存时格式化")
+end, "切换保存时格式化")
+
 -- Keep Tab for preview in Git pickers too, instead of staging a file.
 local git_view = { win = { input = { keys = {
   ["<Tab>"] = { "toggle_preview", mode = { "n", "i" } },
@@ -53,6 +70,7 @@ require("mini.clue").setup({
     { mode = "n", keys = "<Leader>b", desc = "› 缓冲区" },
     { mode = "n", keys = "<Leader>f", desc = "› 查找与搜索" },
     { mode = "n", keys = "<Leader>g", desc = "› Git" },
+    { mode = "n", keys = "<Leader>l", desc = "› 代码与诊断" },
   },
   window = {
     delay = 150,

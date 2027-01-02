@@ -11,6 +11,7 @@ vim.opt.sidescrolloff = 8
 
 vim.opt.splitbelow = true
 vim.opt.splitright = true
+vim.opt.winborder = "rounded"
 
 vim.opt.expandtab = true
 vim.opt.tabstop = 2
@@ -26,6 +27,7 @@ end
 
 vim.opt.undofile = true
 vim.opt.confirm = true
+vim.opt.updatetime = 250
 
 vim.cmd.colorscheme("utopia")
 
@@ -37,36 +39,7 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
-vim.opt.autocomplete = true
-vim.opt.autocompletedelay = 120
-vim.opt.completeopt = { "menu", "menuone", "noselect" }
-
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(event)
-    local client = vim.lsp.get_client_by_id(event.data.client_id)
-    if client and client:supports_method("textDocument/completion", event.buf) then
-      vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
-    end
-  end,
-})
-
-if vim.fn.executable("clangd") == 1 then
-  vim.lsp.config("clangd", {
-    cmd = { "clangd" },
-    filetypes = { "c", "cpp" },
-    root_markers = { "compile_commands.json", "compile_flags.txt", ".clangd", ".git" },
-  })
-  vim.lsp.enable("clangd")
-end
-
-if vim.fn.executable("lua-language-server") == 1 then
-  vim.lsp.config("lua_ls", {
-    cmd = { "lua-language-server" },
-    filetypes = { "lua" },
-    root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
-  })
-  vim.lsp.enable("lua_ls")
-end
+require("coding")
 
 vim.pack.add({
   "https://github.com/nvim-mini/mini.nvim",
