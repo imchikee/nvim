@@ -98,8 +98,9 @@ palette. Functions, variables, strings, and other groups rotate together
 around the color wheel as that hue changes. Each group keeps its own OKLCH
 lightness and chroma so a new hue does not make it unusually vivid.
 A nearly neutral primary uses
-the tertiary hue, then gold if both accents are neutral. The active status
-line uses the keyword color on a dark background. Diagnostic and diff
+the tertiary hue, then gold if both accents are neutral. The status line
+keeps the filename on a dark strip while tinting the mode and position ends
+by mode. Diagnostic and diff
 foregrounds stay fixed. The same theme works with Vim
 syntax, Tree-sitter captures, and Neovim's linked LSP semantic tokens.
 
